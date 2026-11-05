@@ -494,6 +494,7 @@ $("insurer").onchange = toggleOther;
 onAuthStateChanged(auth, async (u) => {
   $("auth").hidden = !!u; $("main").hidden = !u;
   $("savebar").hidden = !u; $("out").hidden = !u;
+  if (u) flash($("msg"), "");   // clear an old sign-in error once the user is connected
   if (!u) { journey = false; $("welcome").classList.remove("compact"); $("skipSetup").hidden = true; return; }
   const s = await getDoc(doc(db, "profiles", u.uid));
   const data = s.exists() ? s.data() : {};
@@ -652,4 +653,4 @@ async function listTags(u) {
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");</script>
 </body>
-</html> 
+</html>
