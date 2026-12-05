@@ -148,6 +148,17 @@ button.is-busy::before{content:"";width:16px;height:16px;border:2px solid curren
 .banner.compact h2{font-size:1.15rem;margin-bottom:2px}
 .banner.compact .bshort{display:block}
 
+
+/* Photo (selfie / ID style) */
+.photo{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:14px;border:1px dashed var(--line);border-radius:14px;background:var(--field)}
+.ph{flex:0 0 auto;width:92px;height:92px;border-radius:20px;overflow:hidden;background:var(--line);display:grid;place-items:center;color:var(--muted);font-size:.75rem;font-weight:700;text-align:center}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.phr{flex:1;min-width:0}
+.phr .t{font-weight:700;font-size:.95rem;margin-bottom:2px}
+.phr .hint{margin:0 0 10px;font-size:.85rem}
+.phbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.phmsg{margin:6px 0 0;min-height:0}
+
 /* Guided setup (same cards, shown as steps while the profile is incomplete) */
 #flow{position:relative}
 .rail,.dot,.stag,.stepbtns,.t-j{display:none}
@@ -263,6 +274,21 @@ button.is-busy::before{content:"";width:16px;height:16px;border:2px solid curren
       <h2 class="sh"><span class="t-n">Emergency details</span><span class="t-j">Fill in your details</span><span class="stag"></span></h2>
         <div class="sb"><div class="sbi">
           <p class="hint">Anyone who scans your tag sees what you fill in here. Leave a field empty to hide it.</p>
+          <div class="photo">
+            <div class="ph" id="photoPrev"><span>No photo</span></div>
+            <div class="phr">
+              <div class="t">Your photo</div>
+              <p class="hint">A clear face photo helps responders identify you. Anyone who scans your tag sees it.</p>
+              <div class="phbtns">
+                <button type="button" class="outline small" id="photoCam">Take a selfie</button>
+                <button type="button" class="outline small" id="photoPick">Choose a photo</button>
+                <button type="button" class="link small" id="photoDel" hidden>Remove</button>
+              </div>
+              <p class="field-msg phmsg" id="photoMsg" role="status"></p>
+              <input type="file" id="photoFileCam" accept="image/*" capture="user" hidden>
+              <input type="file" id="photoFile" accept="image/*" hidden>
+            </div>
+          </div>
           <label><span class="l">Full name</span><input id="name" autocomplete="name"></label>
           <div class="row">
             <label><span class="l">Date of birth</span><input id="dob" type="date"></label>
@@ -490,6 +516,46 @@ window.addEventListener("beforeunload", (e) => { if (!saved) { e.preventDefault(
 function toggleOther() { $("insurerOtherWrap").hidden = $("insurer").value !== "Other"; }
 $("insurer").onchange = toggleOther;
 
+/* ---------- photo (resized in the browser, stored as a small JPEG) ---------- */
+let photo = "";
+function renderPhoto() {
+  const box = $("photoPrev"); box.replaceChildren();
+  if (photo) { const im = document.createElement("img"); im.src = photo; im.alt = "Your photo"; box.append(im); }
+  else { const sp = document.createElement("span"); sp.textContent = "No photo"; box.append(sp); }
+  $("photoDel").hidden = !photo;
+}
+function squareJpeg(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      try {
+        const side = Math.min(im.naturalWidth, im.naturalHeight), out = 320;
+        const c = document.createElement("canvas"); c.width = c.height = out;
+        c.getContext("2d").drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) / 2, side, side, 0, 0, out, out);
+        let q = 0.82, data = c.toDataURL("image/jpeg", q);
+        while (data.length > 120000 && q > 0.4) { q -= 0.1; data = c.toDataURL("image/jpeg", q); }
+        resolve(data);
+      } catch (e) { reject(e); } finally { URL.revokeObjectURL(url); }
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); reject(new Error("decode")); };
+    im.src = url;
+  });
+}
+async function onPhoto(e) {
+  e.stopPropagation();
+  const f = e.target.files && e.target.files[0]; e.target.value = "";
+  const msg = $("photoMsg"); flash(msg, "", "field-msg phmsg");
+  if (!f) return;
+  if (f.size > 20 * 1024 * 1024) return flash(msg, "This photo is too large. Choose a smaller one.", "field-msg phmsg err");
+  try { photo = await squareJpeg(f); renderPhoto(); markDirty(); }
+  catch (err) { flash(msg, "This photo could not be read. Try another one (JPEG or PNG).", "field-msg phmsg err"); }
+}
+$("photoFileCam").addEventListener("change", onPhoto);
+$("photoFile").addEventListener("change", onPhoto);
+$("photoCam").onclick = () => $("photoFileCam").click();
+$("photoPick").onclick = () => $("photoFile").click();
+$("photoDel").onclick = () => { photo = ""; renderPhoto(); markDirty(); };
+
 /* ---------- load profile ---------- */
 onAuthStateChanged(auth, async (u) => {
   $("auth").hidden = !!u; $("main").hidden = !u;
@@ -501,6 +567,7 @@ onAuthStateChanged(auth, async (u) => {
   const p = data.public || {};
   savedPub = p;
   fields.forEach((k) => ($(k).value = p[k] || ""));
+  photo = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.photo || "") ? p.photo : ""; renderPhoto();
   const c = p.contacts || [];
   ["c1", "c2"].forEach((k, i) => { $(k + "n").value = c[i]?.name || ""; $(k + "p").value = c[i]?.phone || ""; });
   $("ownerPhone").value = data.ownerPhone || "";
@@ -536,6 +603,7 @@ $("f").onsubmit = async (e) => {
   if (saved) { afterSave(); return; }
   const u = auth.currentUser, pub = {};
   fields.forEach((k) => (pub[k] = $(k).value.trim()));
+  pub.photo = photo;
   pub.contacts = ["c1", "c2"].map((k) => ({ name: $(k + "n").value.trim(), phone: $(k + "p").value.trim() })).filter((c) => c.phone);
   const sel = $("insurer").value;
   pub.insurer = sel === "Other" ? $("insurerOther").value.trim() : sel;
