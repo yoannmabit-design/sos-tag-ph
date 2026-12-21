@@ -344,9 +344,10 @@ button.is-busy::before{content:"";width:16px;height:16px;border:2px solid curren
       <div class="dot"><span>3</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></div>
       <h2 class="sh"><span class="t-n">Activate a tag</span><span class="t-j">Activate your tag</span><span class="stag"></span></h2>
       <div class="sb"><div class="sbi">
-        <p class="hint">Enter the 12-character code printed on your sticker.</p>
+        <p class="hint">Enter the 12-character code printed on your sticker, and the activation code printed on the card in your kit.</p>
+        <label style="margin-bottom:12px"><span class="l">Tag code</span><input id="code" maxlength="12" autocapitalize="characters" autocomplete="off"></label>
         <div class="code-row">
-          <label><span class="l">Tag code</span><input id="code" maxlength="12" autocapitalize="characters" autocomplete="off"></label>
+          <label><span class="l">Activation code <small style="font-weight:500;color:var(--muted)">(on the card in your kit)</small></span><input id="acode" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX"></label>
           <button type="button" id="activate" class="outline">Activate tag</button>
         </div>
         <p id="tagmsg" class="field-msg" role="status"></p>
@@ -631,16 +632,23 @@ $("activate").onclick = async () => {
   if (!code) return flash($("tagmsg"), "Enter the 12-character code on your sticker.", "err");
   busy(b, true, "Activating…");
   try {
-    await httpsCallable(fn, "claimSticker")({ code });
+    await httpsCallable(fn, "claimSticker")({ code, activationCode: $("acode").value.trim() });
     flash($("tagmsg"), "Tag activated.", "ok");
-    $("code").value = "";
+    $("code").value = ""; $("acode").value = "";
     await listTags(auth.currentUser);
     viewStep = null; renderFlow();
   } catch (err) {
     flash($("tagmsg"), err.message, "err");
+    const reason = err.details && err.details.reason;
+    if (reason === "activation_code_required" || reason === "wrong_activation_code") { $("acode").focus(); $("acode").select(); }
   }
   busy(b, false);
 };
+// Typing helper: XXXX-XXXX, capitals, no ambiguous characters.
+$("acode").addEventListener("input", (e) => {
+  const raw = e.target.value.toUpperCase().replace(/[^2-9A-HJKMNP-Z]/g, "").slice(0, 8);
+  e.target.value = raw.length > 4 ? raw.slice(0, 4) + "-" + raw.slice(4) : raw;
+});
 
 /* ---------- delete account ---------- */
 $("del").onclick = async () => {

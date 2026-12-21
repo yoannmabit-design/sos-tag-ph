@@ -173,8 +173,9 @@ td code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
     <div id="result" hidden>
       <div class="banner" id="resultBanner"></div>
       <div class="actions">
-        <button id="csv" type="button" class="outline">Download CSV (code, URL)</button>
+        <button id="csv" type="button" class="outline">Download CSV (code, URL, activation code)</button>
         <button id="print" type="button" class="ghost">Print QR sheet</button>
+        <button id="printCards" type="button" class="ghost">Print activation cards</button>
       </div>
     </div>
   </div>
@@ -187,13 +188,14 @@ td code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
     <div class="actions">
       <button id="view" type="button" class="outline">Show batch</button>
       <button id="printView" type="button" class="ghost" hidden>Print QR sheet for this batch</button>
+      <button id="printCardsView" type="button" class="ghost" hidden>Print activation cards</button>
     </div>
 
     <div id="viewBox" hidden>
       <div class="stats" id="stats"></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Code</th><th>Status</th><th>Kit</th><th>Valid until</th></tr></thead>
+          <thead><tr><th>Code</th><th>Status</th><th>Kit</th><th>Activation code</th><th>Valid until</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
@@ -202,6 +204,10 @@ td code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
           <select id="batchTerm"><option value="1">1 year (1-year kit, family kit)</option><option value="2">2 years (2-year kit)</option></select>
         </label>
         <div style="display:flex;align-items:flex-end;margin-bottom:14px"><button id="setTerm" type="button" class="outline" style="width:100%">Apply to this batch</button></div>
+      </div>
+      <p class="hint" id="missingAc" hidden style="margin:4px 0 8px"></p>
+      <div class="actions" id="missingAcBox" hidden>
+        <button id="addAc" type="button" class="outline">Add activation codes to the tags without one</button>
       </div>
     </div>
     <p class="empty" id="viewEmpty" hidden>No codes in this batch.</p>
@@ -256,6 +262,9 @@ const auth = getAuth(app), db = getFirestore(app), fn = getFunctions(app, "asia-
 const $ = (id) => document.getElementById(id);
 let lastCodes = [];
 let viewedCodes = [];
+let lastItems = [];   // [{code, activationCode}] of the batch just created
+let viewedItems = []; // same, for the batch shown in card 2
+const fmtAc = (ac) => ac ? ac.slice(0, 4) + "-" + ac.slice(4) : "";
 
 /* ---------- helpers ---------- */
 let toastTimer;
@@ -337,6 +346,7 @@ $("gen").onclick = async (e) => {
   try {
     const r = await httpsCallable(fn, "generateBatch")({ count, batch, termYears: Number($("termYears").value) });
     lastCodes = r.data.codes;
+    lastItems = r.data.items || lastCodes.map((c) => ({ code: c, activationCode: null }));
     $("resultBanner").textContent = `${lastCodes.length} codes created in batch “${batch}” (${$("termYears").value} year validity from activation).`;
     const res = $("result"); res.hidden = false;
     res.style.animation = "none"; void res.offsetWidth; res.style.animation = "";
@@ -384,11 +394,56 @@ $("printView").onclick = () => printSheet(viewedCodes, $("viewBatch").value.trim
 
 $("csv").onclick = () => {
   const base = $("base").value.trim().replace(/\/$/, "");
-  const rows = ["code,url", ...lastCodes.map((c) => `${c},${base}/s?code=${c}`)];
+  const rows = ["code,url,activation code", ...lastItems.map((it) => `${it.code},${base}/s?code=${it.code},${fmtAc(it.activationCode)}`)];
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
   a.download = `batch-${$("batchName").value.trim()}.csv`;
   a.click();
+};
+
+/* ---------- activation cards: one per kit, NOT stuck on the helmet ---------- */
+function printCards(items, batch) {
+  const withAc = items.filter((it) => it.activationCode && (!it.status || it.status === "unclaimed"));
+  if (!withAc.length) return toast("No tag left to activate with an activation code in this batch.", "err");
+  const w = window.open("", "_blank");
+  if (!w) return toast("Allow pop-ups for this site, then try again.", "err");
+  const cards = withAc.map((it) => `<div class="card">
+    <div class="top"><b>SOS Tag</b><span>Activation card</span></div>
+    <ol><li>Stick the tag on your helmet.</li><li>Scan it with your phone, or go to sos-tag.life.</li><li>Create your emergency profile and enter:</li></ol>
+    <div class="ac">${esc(fmtAc(it.activationCode))}</div>
+    <div class="tag">Tag ${esc(it.code)}</div>
+    <div class="warn">Keep this card private: this code activates your tag.</div>
+  </div>`).join("");
+  w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Activation cards ${esc(batch)}</title>
+<style>
+@page { size: A4; margin: 10mm; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #14181f; }
+.sheet { display: grid; grid-template-columns: repeat(2, 85mm); grid-auto-rows: 54mm; gap: 4mm; justify-content: center; }
+.card { border: 1px dashed #999; border-radius: 3mm; padding: 3.5mm 4mm; box-sizing: border-box; break-inside: avoid; display: flex; flex-direction: column; }
+.top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #c8102e; padding-bottom: 1mm; }
+.top b { color: #c8102e; font-size: 11pt; } .top span { font-size: 8pt; color: #555; text-transform: uppercase; letter-spacing: .5px; }
+ol { margin: 1.5mm 0 0; padding-left: 4.5mm; font-size: 7.5pt; line-height: 1.35; }
+.ac { font: 800 19pt ui-monospace, Consolas, monospace; letter-spacing: 2px; text-align: center; margin: 1.5mm 0 .5mm; }
+.tag { text-align: center; font: 7pt ui-monospace, Consolas, monospace; color: #555; }
+.warn { margin-top: auto; font-size: 6.5pt; color: #c8102e; text-align: center; font-weight: 600; }
+</style></head><body><div class="sheet">${cards}</div>
+<script>window.onload = () => setTimeout(() => window.print(), 300);<\/script></body></html>`);
+  w.document.close();
+}
+$("printCards").onclick = () => printCards(lastItems, $("batchName").value.trim());
+$("printCardsView").onclick = () => printCards(viewedItems, $("viewBatch").value.trim());
+
+$("addAc").onclick = async () => {
+  const batch = $("viewBatch").value.trim();
+  if (!batch) return toast("Enter a batch name.", "err");
+  if (!confirm(`Create an activation code for every tag of “${batch}” that has none and is not activated yet? You will then need to print their activation cards and put them in the kits.`)) return;
+  const b = $("addAc"); busy(b, true, "Creating…");
+  try {
+    const r = await httpsCallable(fn, "addActivationCodes")({ batch });
+    toast(`${r.data.changed} activation code(s) created.`);
+    $("view").click();
+  } catch (err) { toast(err.message, "err"); }
+  busy(b, false);
 };
 
 /* ---------- extend a tag by one year ---------- */
@@ -415,6 +470,10 @@ $("view").onclick = async () => {
     const res = await httpsCallable(fn, "listBatch")({ batch });
     const { codes, counts, total } = res.data;
     viewedCodes = codes.map((c) => c.code);
+    viewedItems = codes.map((c) => ({ code: c.code, status: c.status, activationCode: c.activationCode }));
+    const missing = codes.filter((c) => c.status === "unclaimed" && !c.activationCode).length;
+    $("missingAc").hidden = $("missingAcBox").hidden = !missing;
+    $("missingAc").textContent = `${missing} tag(s) not activated yet have no activation code: anyone who scans them can activate them.`;
     const tbody = $("rows"); tbody.replaceChildren();
     codes.forEach((c) => {
       const tr = document.createElement("tr");
@@ -425,7 +484,9 @@ $("view").onclick = async () => {
       ktd.textContent = (c.termYears || 1) + (c.termYears === 2 ? " years" : " year");
       const vtd = document.createElement("td");
       vtd.textContent = c.validUntil ? new Date(c.validUntil).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—";
-      tr.append(a, s, ktd, vtd); tbody.append(tr);
+      const atd = document.createElement("td");
+      const acode = document.createElement("code"); acode.textContent = c.activationCode ? fmtAc(c.activationCode) : "—"; atd.append(acode);
+      tr.append(a, s, ktd, atd, vtd); tbody.append(tr);
     });
     const stats = $("stats");
     stats.replaceChildren();
@@ -441,6 +502,7 @@ $("view").onclick = async () => {
     $("viewBox").hidden = snap.empty;
     $("viewEmpty").hidden = !snap.empty;
     $("printView").hidden = snap.empty;
+    $("printCardsView").hidden = snap.empty;
     if (!snap.empty) toast(`${total} codes loaded.`);
   } catch (err) { toast(err.message, "err"); }
   busy(b, false);
