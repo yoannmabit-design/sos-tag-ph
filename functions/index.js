@@ -13,6 +13,18 @@ const SEMAPHORE_KEY = defineSecret("SEMAPHORE_API_KEY");
 const SMS_SENDER = defineString("SMS_SENDER", { default: "SEMAPHORE" });
 const THROTTLE_MS = 2 * 60 * 1000; // one location report per sticker every 2 minutes
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const TERM_MS = 365 * DAY_MS;   // one year from activation, then one year per renewal
+const GRACE_MS = 30 * DAY_MS;   // after the end date: reduced profile for 30 days, then expired
+
+// "valid" | "grace" | "expired". Tags with no end date (created before subscriptions existed) stay valid.
+const validity = (s) => {
+  if (!s.validUntil) return "valid";
+  const left = s.validUntil.toMillis() - Date.now();
+  if (left >= 0) return "valid";
+  return -left <= GRACE_MS ? "grace" : "expired";
+};
+
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 const CODE_RE = /^[2-9A-HJKMNP-Z]{12}$/;
 
@@ -52,6 +64,8 @@ exports.scan = onRequest({ cors: true }, async (req, res) => {
   if (!snap.exists) return res.status(404).json({ status: "invalid" });
   const s = snap.data();
   if (s.status !== "active") return res.json({ status: s.status });
+  const v = validity(s);
+  if (v === "expired") return res.json({ status: "expired" });
   const prof = await db.doc(`profiles/${s.profileId}`).get();
   await db.collection("scans").add({
     code,
@@ -60,6 +74,10 @@ exports.scan = onRequest({ cors: true }, async (req, res) => {
     ua: String(req.get("user-agent") || "").slice(0, 120),
   });
   const pub = prof.exists ? prof.data().public || {} : {};
+  if (v === "grace") {
+    // Subscription ended: name and contacts only, for 30 days.
+    return res.json({ status: "grace", profile: { name: pub.name || "", contacts: pub.contacts || [] } });
+  }
   const out = { ...pub };
   if (!pub.showInsurer) { delete out.insurer; delete out.insurerNo; }
   delete out.showInsurer;
@@ -84,6 +102,7 @@ exports.reportLocation = onRequest({ cors: true, secrets: [SEMAPHORE_KEY] }, asy
   const snap = await sref.get();
   if (!snap.exists || snap.data().status !== "active") return res.status(404).json({ status: "invalid" });
   const s = snap.data();
+  if (validity(s) === "expired") return res.json({ status: "expired" });
 
   const last = s.lastReportAt ? s.lastReportAt.toMillis() : 0;
   if (Date.now() - last < THROTTLE_MS) return res.json({ status: "throttled" });
@@ -132,7 +151,9 @@ exports.claimSticker = onCall(async (req) => {
       throw new HttpsError("failed-precondition", "Tag already activated.");
     }
     if (!p.exists) throw new HttpsError("failed-precondition", "Save your profile first.");
-    t.update(sref, { status: "active", ownerUid: uid, profileId: uid, claimedAt: FieldValue.serverTimestamp() });
+    const upd = { status: "active", ownerUid: uid, profileId: uid, claimedAt: FieldValue.serverTimestamp() };
+    if (!s.data().validUntil) upd.validUntil = admin.firestore.Timestamp.fromMillis(Date.now() + TERM_MS);
+    t.update(sref, upd);
   });
   return { ok: true };
 });
@@ -196,6 +217,38 @@ exports.generateBatch = onCall(async (req) => {
   );
   await wb.commit();
   return { codes };
+});
+
+// Lists the stickers of a batch for admins. Runs with the Admin SDK, so it does not depend on Firestore rules.
+exports.listBatch = onCall(async (req) => {
+  if (!req.auth || req.auth.token.admin !== true) throw new HttpsError("permission-denied", "Admins only.");
+  const batch = String(req.data.batch || "").trim().slice(0, 40);
+  if (!batch) throw new HttpsError("invalid-argument", "Batch name required.");
+  const snap = await db.collection("stickers").where("batch", "==", batch).get();
+  const counts = { active: 0, unclaimed: 0, blocked: 0 };
+  const codes = snap.docs.map((d) => {
+    const status = d.data().status || "unknown";
+    counts[status] = (counts[status] || 0) + 1;
+    const vu = d.data().validUntil;
+    return { code: d.id, status, validUntil: vu ? vu.toMillis() : null };
+  });
+  return { total: codes.length, counts, codes };
+});
+
+// Admin: add one year to an activated tag (after a manual payment). Counts from today if already expired.
+exports.extendTag = onCall(async (req) => {
+  if (!req.auth || req.auth.token.admin !== true) throw new HttpsError("permission-denied", "Admins only.");
+  const code = String(req.data.code || "").toUpperCase().trim();
+  if (!CODE_RE.test(code)) throw new HttpsError("invalid-argument", "Invalid code.");
+  const ref = db.doc(`stickers/${code}`);
+  const snap = await ref.get();
+  if (!snap.exists) throw new HttpsError("not-found", "Unknown code.");
+  const d = snap.data();
+  if (d.status === "unclaimed") throw new HttpsError("failed-precondition", "This tag is not activated yet. Its first year starts at activation.");
+  const from = Math.max(Date.now(), d.validUntil ? d.validUntil.toMillis() : 0);
+  const validUntil = admin.firestore.Timestamp.fromMillis(from + TERM_MS);
+  await ref.update({ validUntil });
+  return { code, validUntil: validUntil.toMillis() };
 });
 
 // Stock, representatives, lots and payments (see stock.js).
