@@ -193,9 +193,15 @@ td code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
       <div class="stats" id="stats"></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Code</th><th>Status</th><th>Valid until</th></tr></thead>
+          <thead><tr><th>Code</th><th>Status</th><th>Kit</th><th>Valid until</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <label><span class="l">Kit duration for the tags not activated yet</span>
+          <select id="batchTerm"><option value="1">1 year (1-year kit, family kit)</option><option value="2">2 years (2-year kit)</option></select>
+        </label>
+        <div style="display:flex;align-items:flex-end;margin-bottom:14px"><button id="setTerm" type="button" class="outline" style="width:100%">Apply to this batch</button></div>
       </div>
     </div>
     <p class="empty" id="viewEmpty" hidden>No codes in this batch.</p>
@@ -415,9 +421,11 @@ $("view").onclick = async () => {
       const a = document.createElement("td"), s = document.createElement("td");
       const code = document.createElement("code"); code.textContent = c.code; a.append(code);
       const pill = document.createElement("span"); pill.className = "pill " + c.status; pill.textContent = c.status; s.append(pill);
+      const ktd = document.createElement("td");
+      ktd.textContent = (c.termYears || 1) + (c.termYears === 2 ? " years" : " year");
       const vtd = document.createElement("td");
       vtd.textContent = c.validUntil ? new Date(c.validUntil).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—";
-      tr.append(a, s, vtd); tbody.append(tr);
+      tr.append(a, s, ktd, vtd); tbody.append(tr);
     });
     const stats = $("stats");
     stats.replaceChildren();
@@ -434,6 +442,21 @@ $("view").onclick = async () => {
     $("viewEmpty").hidden = !snap.empty;
     $("printView").hidden = snap.empty;
     if (!snap.empty) toast(`${total} codes loaded.`);
+  } catch (err) { toast(err.message, "err"); }
+  busy(b, false);
+};
+
+/* ---------- kit duration of a batch already created ---------- */
+$("setTerm").onclick = async () => {
+  const batch = $("viewBatch").value.trim();
+  const termYears = Number($("batchTerm").value);
+  if (!batch) return toast("Enter a batch name.", "err");
+  if (!confirm(`Set ${termYears} year(s) for every tag of “${batch}” that is not activated yet? Activated tags keep their end date.`)) return;
+  const b = $("setTerm"); busy(b, true, "Saving…");
+  try {
+    const r = await httpsCallable(fn, "setBatchTerm")({ batch, termYears });
+    toast(`${r.data.changed} tag(s) set to ${termYears} year(s).`);
+    $("view").click();
   } catch (err) { toast(err.message, "err"); }
   busy(b, false);
 };

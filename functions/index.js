@@ -16,6 +16,8 @@ const THROTTLE_MS = 2 * 60 * 1000; // one location report per sticker every 2 mi
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TERM_MS = 365 * DAY_MS;   // one year from activation, then one year per renewal
 const GRACE_MS = 30 * DAY_MS;   // after the end date: reduced profile for 30 days, then expired
+// Kit duration in years: 2 for the 2-year kit, 1 for everything else (1-year kit, family kit, renewals).
+const termOf = (v) => (Number(v) === 2 ? 2 : 1);
 
 // "valid" | "grace" | "expired". Tags with no end date (created before subscriptions existed) stay valid.
 const validity = (s) => {
@@ -152,7 +154,7 @@ exports.claimSticker = onCall(async (req) => {
     }
     if (!p.exists) throw new HttpsError("failed-precondition", "Save your profile first.");
     const upd = { status: "active", ownerUid: uid, profileId: uid, claimedAt: FieldValue.serverTimestamp() };
-    if (!s.data().validUntil) upd.validUntil = admin.firestore.Timestamp.fromMillis(Date.now() + TERM_MS);
+    if (!s.data().validUntil) upd.validUntil = admin.firestore.Timestamp.fromMillis(Date.now() + termOf(s.data().termYears) * TERM_MS);
     t.update(sref, upd);
   });
   return { ok: true };
@@ -210,13 +212,14 @@ exports.generateBatch = onCall(async (req) => {
   if (!req.auth || req.auth.token.admin !== true) throw new HttpsError("permission-denied", "Admins only.");
   const n = Math.min(Number(req.data.count) || 0, 500);
   const batch = String(req.data.batch || "batch").slice(0, 40);
+  const termYears = termOf(req.data.termYears);
   const codes = Array.from({ length: n }, newCode);
   const wb = db.batch();
   codes.forEach((c) =>
-    wb.create(db.doc(`stickers/${c}`), { status: "unclaimed", batch, createdAt: FieldValue.serverTimestamp() })
+    wb.create(db.doc(`stickers/${c}`), { status: "unclaimed", batch, termYears, createdAt: FieldValue.serverTimestamp() })
   );
   await wb.commit();
-  return { codes };
+  return { codes, termYears };
 });
 
 // Lists the stickers of a batch for admins. Runs with the Admin SDK, so it does not depend on Firestore rules.
@@ -230,12 +233,12 @@ exports.listBatch = onCall(async (req) => {
     const status = d.data().status || "unknown";
     counts[status] = (counts[status] || 0) + 1;
     const vu = d.data().validUntil;
-    return { code: d.id, status, validUntil: vu ? vu.toMillis() : null };
+    return { code: d.id, status, termYears: termOf(d.data().termYears), validUntil: vu ? vu.toMillis() : null };
   });
   return { total: codes.length, counts, codes };
 });
 
-// Admin: add one year to an activated tag (after a manual payment). Counts from today if already expired.
+// Admin: add 1 or 2 years to an activated tag (after a manual payment). Counts from today if already expired.
 exports.extendTag = onCall(async (req) => {
   if (!req.auth || req.auth.token.admin !== true) throw new HttpsError("permission-denied", "Admins only.");
   const code = String(req.data.code || "").toUpperCase().trim();
@@ -245,10 +248,28 @@ exports.extendTag = onCall(async (req) => {
   if (!snap.exists) throw new HttpsError("not-found", "Unknown code.");
   const d = snap.data();
   if (d.status === "unclaimed") throw new HttpsError("failed-precondition", "This tag is not activated yet. Its first year starts at activation.");
+  const years = termOf(req.data.years);
   const from = Math.max(Date.now(), d.validUntil ? d.validUntil.toMillis() : 0);
-  const validUntil = admin.firestore.Timestamp.fromMillis(from + TERM_MS);
+  const validUntil = admin.firestore.Timestamp.fromMillis(from + years * TERM_MS);
   await ref.update({ validUntil });
-  return { code, validUntil: validUntil.toMillis() };
+  return { code, years, validUntil: validUntil.toMillis() };
+});
+
+// Admin: set the kit duration (1 or 2 years) of the tags of a batch that are not activated yet.
+// For batches created before the duration was stored on each tag.
+exports.setBatchTerm = onCall(async (req) => {
+  if (!req.auth || req.auth.token.admin !== true) throw new HttpsError("permission-denied", "Admins only.");
+  const batch = String(req.data.batch || "").trim().slice(0, 40);
+  if (!batch) throw new HttpsError("invalid-argument", "Batch name required.");
+  const termYears = termOf(req.data.termYears);
+  const snap = await db.collection("stickers").where("batch", "==", batch).get();
+  const todo = snap.docs.filter((d) => d.data().status === "unclaimed" && !d.data().ownerUid && d.data().termYears !== termYears);
+  for (let i = 0; i < todo.length; i += 400) {
+    const wb = db.batch();
+    todo.slice(i, i + 400).forEach((d) => wb.update(d.ref, { termYears }));
+    await wb.commit();
+  }
+  return { batch, termYears, changed: todo.length, activatedUntouched: snap.docs.filter((d) => d.data().status !== "unclaimed").length };
 });
 
 // Stock, representatives, lots and payments (see stock.js).
