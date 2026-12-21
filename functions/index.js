@@ -30,14 +30,25 @@ const validity = (s) => {
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 const CODE_RE = /^[2-9A-HJKMNP-Z]{12}$/;
 
-const newCode = () => {
+const randomChars = (n) => {
   let out = "";
-  while (out.length < 12) {
+  while (out.length < n) {
     const b = crypto.randomBytes(1)[0];
     if (b < 248) out += ALPHABET[b % 31];
   }
   return out;
 };
+const newCode = () => randomChars(12);
+
+// Activation code: printed on a card in the kit (not on the sticker), asked when the tag is activated,
+// so a sticker scanned on a shop shelf or at an event cannot be activated by someone else.
+// 8 characters (31^8 ≈ 850 billion combinations), shown as XXXX-XXXX.
+const AC_LEN = 8;
+const AC_MAX_FAILS = 5;                 // wrong codes in a row before the tag is locked
+const AC_LOCK_MS = 60 * 60 * 1000;      // lock duration
+const newActivationCode = () => randomChars(AC_LEN);
+const normAc = (v) => String(v || "").toUpperCase().replace(/[^2-9A-HJKMNP-Z]/g, "");
+const sameAc = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 const needAuth = (req) => {
   if (!req.auth) throw new HttpsError("unauthenticated", "Sign in first.");
@@ -144,19 +155,53 @@ exports.claimSticker = onCall(async (req) => {
   const code = String(req.data.code || "").toUpperCase();
   if (!CODE_RE.test(code)) throw new HttpsError("invalid-argument", "Invalid code.");
   const sref = db.doc(`stickers/${code}`);
-  await db.runTransaction(async (t) => {
+  // A wrong activation code must be counted, and a transaction that throws saves nothing,
+  // so the transaction returns the outcome and the error is thrown after it.
+  const out = await db.runTransaction(async (t) => {
     const s = await t.get(sref);
     const p = await t.get(db.doc(`profiles/${uid}`));
     if (!s.exists) throw new HttpsError("not-found", "Unknown code.");
-    if (s.data().status !== "unclaimed") {
-      if (s.data().ownerUid === uid) return;
+    const sd = s.data();
+    if (sd.status !== "unclaimed") {
+      if (sd.ownerUid === uid) return { ok: true };
       throw new HttpsError("failed-precondition", "Tag already activated.");
     }
     if (!p.exists) throw new HttpsError("failed-precondition", "Save your profile first.");
-    const upd = { status: "active", ownerUid: uid, profileId: uid, claimedAt: FieldValue.serverTimestamp() };
-    if (!s.data().validUntil) upd.validUntil = admin.firestore.Timestamp.fromMillis(Date.now() + termOf(s.data().termYears) * TERM_MS);
+
+    // Tags printed before activation codes existed have none, and activate as before.
+    if (sd.activationCode) {
+      const lockedUntil = sd.claimLockedUntil ? sd.claimLockedUntil.toMillis() : 0;
+      if (lockedUntil > Date.now()) return { locked: lockedUntil };
+      const given = normAc(req.data.activationCode);
+      if (!given) {
+        throw new HttpsError("failed-precondition", "Enter the activation code printed on the card in your kit.", { reason: "activation_code_required" });
+      }
+      if (!sameAc(given, sd.activationCode)) {
+        const fails = (sd.failedClaims || 0) + 1;
+        const upd = { failedClaims: fails };
+        if (fails >= AC_MAX_FAILS) {
+          upd.failedClaims = 0;
+          upd.claimLockedUntil = admin.firestore.Timestamp.fromMillis(Date.now() + AC_LOCK_MS);
+        }
+        t.update(sref, upd);
+        return fails >= AC_MAX_FAILS ? { locked: Date.now() + AC_LOCK_MS } : { wrong: AC_MAX_FAILS - fails };
+      }
+    }
+
+    const upd = {
+      status: "active", ownerUid: uid, profileId: uid, claimedAt: FieldValue.serverTimestamp(),
+      failedClaims: FieldValue.delete(), claimLockedUntil: FieldValue.delete(),
+    };
+    if (!sd.validUntil) upd.validUntil = admin.firestore.Timestamp.fromMillis(Date.now() + termOf(sd.termYears) * TERM_MS);
     t.update(sref, upd);
+    return { ok: true };
   });
+  if (out.locked) {
+    throw new HttpsError("resource-exhausted", "Too many wrong activation codes. This tag is locked for one hour.", { reason: "locked", until: out.locked });
+  }
+  if (out.wrong != null) {
+    throw new HttpsError("permission-denied", `Wrong activation code. ${out.wrong} attempt(s) left before the tag is locked for one hour.`, { reason: "wrong_activation_code", left: out.wrong });
+  }
   return { ok: true };
 });
 
@@ -215,11 +260,14 @@ exports.generateBatch = onCall(async (req) => {
   const termYears = termOf(req.data.termYears);
   const codes = Array.from({ length: n }, newCode);
   const wb = db.batch();
-  codes.forEach((c) =>
-    wb.create(db.doc(`stickers/${c}`), { status: "unclaimed", batch, termYears, createdAt: FieldValue.serverTimestamp() })
+  const items = codes.map((c) => ({ code: c, activationCode: newActivationCode() }));
+  items.forEach((it) =>
+    wb.create(db.doc(`stickers/${it.code}`), {
+      status: "unclaimed", batch, termYears, activationCode: it.activationCode, createdAt: FieldValue.serverTimestamp(),
+    })
   );
   await wb.commit();
-  return { codes, termYears };
+  return { codes, items, termYears };
 });
 
 // Lists the stickers of a batch for admins. Runs with the Admin SDK, so it does not depend on Firestore rules.
@@ -233,7 +281,10 @@ exports.listBatch = onCall(async (req) => {
     const status = d.data().status || "unknown";
     counts[status] = (counts[status] || 0) + 1;
     const vu = d.data().validUntil;
-    return { code: d.id, status, termYears: termOf(d.data().termYears), validUntil: vu ? vu.toMillis() : null };
+    return {
+      code: d.id, status, termYears: termOf(d.data().termYears), validUntil: vu ? vu.toMillis() : null,
+      activationCode: d.data().activationCode || null,
+    };
   });
   return { total: codes.length, counts, codes };
 });
@@ -270,6 +321,27 @@ exports.setBatchTerm = onCall(async (req) => {
     await wb.commit();
   }
   return { batch, termYears, changed: todo.length, activatedUntouched: snap.docs.filter((d) => d.data().status !== "unclaimed").length };
+});
+
+// Admin: give an activation code to the tags of a batch that are not activated yet and have none
+// (batches printed before activation codes existed). Print their cards afterwards.
+exports.addActivationCodes = onCall(async (req) => {
+  if (!req.auth || req.auth.token.admin !== true) throw new HttpsError("permission-denied", "Admins only.");
+  const batch = String(req.data.batch || "").trim().slice(0, 40);
+  if (!batch) throw new HttpsError("invalid-argument", "Batch name required.");
+  const snap = await db.collection("stickers").where("batch", "==", batch).get();
+  const todo = snap.docs.filter((d) => d.data().status === "unclaimed" && !d.data().ownerUid && !d.data().activationCode);
+  const items = [];
+  for (let i = 0; i < todo.length; i += 400) {
+    const wb = db.batch();
+    todo.slice(i, i + 400).forEach((d) => {
+      const activationCode = newActivationCode();
+      wb.update(d.ref, { activationCode });
+      items.push({ code: d.id, activationCode });
+    });
+    await wb.commit();
+  }
+  return { batch, changed: items.length, items };
 });
 
 // Stock, representatives, lots and payments (see stock.js).

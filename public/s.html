@@ -184,7 +184,7 @@ fetch(`${API}?code=${encodeURIComponent(code)}`)
     if (d.status === "expired") return center("Tag expired", "This tag's subscription has ended, so its information is no longer available. Call 911 if someone needs help.");
     if (d.status === "blocked") return center("Tag deactivated", "The owner marked this tag as lost. Call 911 if someone needs help.");
     if (d.status === "unclaimed") {
-      center("This tag is not activated yet", "If it is yours, activate it to add your emergency details.");
+      center("This tag is not activated yet", "If it is yours, activate it to add your emergency details. Keep the activation card from your kit at hand.");
       const a = el("a", "tagbtn", "Activate this tag"); a.href = `/app.html?code=${encodeURIComponent(code)}`;
       m.querySelector(".center").append(a);
       return;

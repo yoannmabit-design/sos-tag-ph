@@ -1,5 +1,5 @@
 // Version du cache : à changer (sos-tag-v6, v3...) à chaque mise à jour des pages.
-const CACHE = "sos-tag-v8";
+const CACHE = "sos-tag-v9";
 const SHELL = ["/app.html", "/s.html", "/admin.html", "/stock.html", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (e) => {
