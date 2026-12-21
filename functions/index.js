@@ -197,3 +197,6 @@ exports.generateBatch = onCall(async (req) => {
   await wb.commit();
   return { codes };
 });
+
+// Stock, representatives, lots and payments (see stock.js).
+Object.assign(exports, require("./stock"));
