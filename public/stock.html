@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="theme-color" content="#c8102e">
+<title>SOS Tag · Stock &amp; representatives</title>
+<style>
+:root{
+  --red:#c8102e;--red-dark:#9e0c24;--green:#17803d;--amber:#b7791f;--blue:#1f5fbf;
+  --ink:#14181f;--muted:#6b7480;--bg:#f5f6f8;--card:#ffffff;--line:#e3e6ea;--field:#f9fafb;--ring:rgba(200,16,46,.18);
+  --radius:14px;--ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-color-scheme: dark){
+  :root{--ink:#eef1f5;--muted:#9aa3ae;--bg:#0f1218;--card:#181c24;--line:#2a303b;--field:#11151c;--ring:rgba(255,90,110,.25)}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+header{background:linear-gradient(135deg,var(--red),var(--red-dark) 120%);color:#fff;padding:16px 18px 26px}
+header .inner{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+header img{width:36px;height:36px;border-radius:9px;background:#fff;padding:3px}
+header .brand{flex:1;min-width:0}
+header h1{font-size:1.15rem;margin:0;font-weight:800}
+header p{margin:2px 0 0;opacity:.85;font-size:.88rem}
+header a{color:#fff;font-size:.85rem;font-weight:700;opacity:.9}
+main{max-width:760px;margin:-14px auto 0;padding:0 16px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04);animation:fadeUp .35s var(--ease) both}
+.card h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 14px;font-weight:700}
+.hint{color:var(--muted);font-size:.92rem;margin:0 0 14px}
+label{display:block;font-weight:600;font-size:.93rem;margin:0 0 14px}
+label > span.l{display:block;margin-bottom:6px}
+label.check{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+label.check input{width:auto;margin-top:4px}
+input,select,textarea{width:100%;font:inherit;font-weight:400;color:var(--ink);background:var(--field);padding:11px 12px;border:1px solid var(--line);border-radius:10px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 4px var(--ring);background:var(--card)}
+textarea{min-height:80px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+button{font:inherit;font-weight:700;padding:11px 18px;border-radius:10px;border:1px solid var(--red);background:var(--red);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s var(--ease),background-color .2s}
+button:hover{background:var(--red-dark)}
+button:active{transform:scale(.97)}
+button:disabled{cursor:progress;opacity:.75}
+button.ghost{background:transparent;color:var(--red)}
+button.ghost:hover{background:var(--ring)}
+button.outline{background:transparent;color:var(--ink);border-color:var(--line)}
+button.outline:hover{border-color:var(--ink);background:var(--field)}
+button.link{background:transparent;color:var(--red);border-color:transparent;padding:6px 4px;font-weight:600}
+button.small{padding:6px 10px;font-size:.85rem}
+button.is-busy::before{content:"";width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.actions > button{flex:1 1 150px}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px;margin-bottom:14px}
+.tabs button{flex:1;background:transparent;color:var(--muted);border-color:transparent;white-space:nowrap;padding:10px 8px;font-size:.92rem}
+.tabs button.on{background:var(--red);color:#fff}
+.notice{padding:12px 14px;border-radius:12px;background:rgba(183,121,31,.1);border:1px solid #f0d9a8;color:var(--amber);font-weight:600;margin-bottom:14px}
+.notice.err{background:rgba(200,16,46,.07);border-color:#f2b8c1;color:var(--red)}
+.notice.ok{background:rgba(23,128,61,.08);border-color:#b7e2c6;color:var(--green)}
+video{width:100%;max-height:300px;object-fit:cover;border-radius:12px;background:#000;margin:6px 0 12px}
+.tag{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;margin:10px 0}
+.tag .code{font:800 1.5rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px}
+.tag .url{font-size:.82rem;color:var(--muted);word-break:break-all}
+.steps{display:grid;gap:8px;margin:12px 0}
+.stepline{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--field);border:1px solid var(--line);font-weight:600;color:var(--muted)}
+.stepline .dot{width:12px;height:12px;border-radius:50%;background:var(--line);flex:0 0 auto}
+.stepline.now{color:var(--ink);border-color:var(--amber)}
+.stepline.now .dot{background:var(--amber);animation:ping 1.3s infinite}
+.stepline.ok{color:var(--green)}.stepline.ok .dot{background:var(--green)}
+.stepline.fail{color:var(--red)}.stepline.fail .dot{background:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:4px 0 12px}
+.stat{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:1.35rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.stat.due b{color:var(--red)}.stat.good b{color:var(--green)}
+.pill{font-size:.74rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--field);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.in_stock{color:var(--blue);border-color:#b9cdf0}
+.pill.distributed{color:var(--amber);border-color:#f0d9a8}
+.pill.activated{color:var(--green);border-color:#b7e2c6}
+.pill.blocked{color:var(--red);border-color:#f2b8c1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font:600 .85rem ui-monospace,Menlo,Consolas,monospace;padding:5px 9px;border-radius:8px;background:var(--field);border:1px solid var(--line);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip:hover{border-color:var(--red)}
+.chip.bad{color:var(--red);border-color:#f2b8c1;cursor:default}
+.rep{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;cursor:pointer;background:var(--field)}
+.rep:hover{border-color:var(--red)}
+.rep h3{margin:0;font-size:1rem}
+.rep small{color:var(--muted)}
+.rep .bal{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.rep .bal small{display:block;font-weight:600}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:8px 0 14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);font-size:.9rem;vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--field)}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.empty{text-align:center;color:var(--muted);padding:18px 0}
+.facts{width:100%;border-collapse:collapse;margin-top:6px}
+.facts td{border:0;padding:4px 0;font-size:.92rem}
+.facts td:first-child{color:var(--muted);width:34%;font-weight:600}
+.facts a,.timeline a{color:var(--red);font-weight:700}
+.timeline{list-style:none;margin:6px 0 0;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.timeline li{position:relative;padding:0 0 12px 12px}
+.timeline li::before{content:"";position:absolute;left:-21px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--red)}
+.timeline li small{display:block;color:var(--muted);font-size:.78rem}
+.lot{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--field);cursor:pointer}
+.lot:hover,.lot.open{border-color:var(--red)}
+.lothead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lothead small{color:var(--muted)}
+.lotnums{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;justify-content:flex-end}
+.lotnums span{font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.lotnums .g{color:var(--green)}.lotnums .r{color:var(--red)}
+.chip .pill{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.pill.returned,.pill.moved{color:var(--muted);border-style:dashed}
+h3.sub{font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:18px 0 6px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;transition:transform .35s var(--ease);max-width:92vw;z-index:50}
+#toast.show{transform:translate(-50%,0)}
+#toast.err{background:var(--red);color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes ping{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <img src="/icon.svg" alt="">
+    <div class="brand">
+      <h1>Stock &amp; representatives</h1>
+      <p>Write the chips, give lots to representatives, follow payments</p>
+    </div>
+    <a href="/admin.html">Admin</a>
+  </div>
+</header>
+
+<main>
+<section id="login" hidden>
+  <div class="card">
+    <h2>Sign in</h2>
+    <label><span class="l">Email</span><input id="email" type="email" autocomplete="email"></label>
+    <label><span class="l">Password</span><input id="pass" type="password" autocomplete="current-password"></label>
+    <div class="actions"><button id="in" type="button">Sign in</button></div>
+  </div>
+</section>
+
+<section id="panel" hidden>
+  <div class="tabs" role="tablist">
+    <button type="button" id="tabWrite" class="on">Write chips</button>
+    <button type="button" id="tabReps">Representatives</button>
+    <button type="button" id="tabJournal">Journal</button>
+  </div>
+
+  <!-- ================= WRITE CHIPS ================= -->
+  <div id="viewWrite">
+    <div class="notice err" id="nfcMissing" hidden>Writing chips needs Chrome on an Android phone with NFC turned on. You can still check batches here.</div>
+
+    <div class="card">
+      <h2>1 · Pick the tag</h2>
+      <p class="hint">Scan the QR printed on the sticker, so the chip always gets the same link as its QR.</p>
+      <div class="actions">
+        <button type="button" id="camWrite">Scan the printed QR</button>
+        <button type="button" id="camWriteStop" class="outline" hidden>Stop camera</button>
+      </div>
+      <video id="videoWrite" playsinline muted hidden></video>
+      <div class="row" style="margin-top:12px">
+        <label><span class="l">…or type the code</span><input id="manualCode" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="12 characters"></label>
+        <div style="display:flex;align-items:flex-end;margin-bottom:14px"><button type="button" id="useCode" class="outline" style="width:100%">Use this code</button></div>
+      </div>
+      <label><span class="l">Public site address (must match the printed QR)</span><input id="base" value="https://sos-tag.life"></label>
+    </div>
+
+    <div class="card" id="currentCard" hidden>
+      <h2>2 · Write the chip</h2>
+      <div class="tag">
+        <div class="code" id="curCode"></div>
+        <div><span class="pill" id="curStage"></span> <small id="curBatch" style="color:var(--muted)"></small></div>
+        <div class="url" id="curUrl"></div>
+      </div>
+      <div class="notice" id="curWarn" hidden></div>
+      <label class="check"><input type="checkbox" id="lock" checked><span>Lock the chip after checking it (permanent: it can never be rewritten)</span></label>
+      <label class="check"><input type="checkbox" id="autoNext" checked><span>When done, open the camera for the next sticker</span></label>
+      <div class="actions">
+        <button type="button" id="writeBtn">Write this chip</button>
+        <button type="button" id="cancelWrite" class="outline" hidden>Cancel</button>
+      </div>
+      <div class="steps" id="steps">
+        <div class="stepline" data-s="1"><span class="dot"></span>Hold the chip against the back of the phone: writing</div>
+        <div class="stepline" data-s="2"><span class="dot"></span>Move away, then tap again: checking</div>
+        <div class="stepline" data-s="3"><span class="dot"></span>Keep it still: locking</div>
+        <div class="stepline" data-s="4"><span class="dot"></span>Saved as “in stock”</div>
+      </div>
+      <p class="hint" id="stepMsg" style="font-weight:600;margin:0"></p>
+    </div>
+
+    <div class="card" id="sessionCard" hidden>
+      <h2>Written this session · <span id="sessionCount">0</span></h2>
+      <div class="chips" id="sessionList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Batch progress</h2>
+      <div class="row">
+        <label><span class="l">Batch name</span><input id="ovBatch" placeholder="e.g. 2026-12"></label>
+        <div style="display:flex;align-items:flex-end;margin-bottom:14px"><button type="button" id="ovBtn" class="outline" style="width:100%">Show</button></div>
+      </div>
+      <div id="ovBox" hidden>
+        <div class="stats" id="ovStats"></div>
+        <h3 class="sub">Chips still to write (tap a code to select it)</h3>
+        <div class="chips" id="ovList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= REPRESENTATIVES ================= -->
+  <div id="viewReps" hidden>
+    <div class="card" id="listCard">
+      <h2>Representatives</h2>
+      <div id="repList"></div>
+      <div class="actions"><button type="button" id="addRep" class="outline">Add a representative</button></div>
+    </div>
+
+    <div class="card" id="repForm" hidden>
+      <h2 id="repFormTitle">New representative</h2>
+      <div class="row">
+        <label><span class="l">Name</span><input id="rName" maxlength="80"></label>
+        <label><span class="l">Country</span>
+          <select id="rCountry"><option value="PH">Philippines</option><option value="MY">Malaysia</option><option value="ID">Indonesia</option><option value="TH">Thailand</option><option value="OTHER">Other</option></select>
+        </label>
+      </div>
+      <label><span class="l">Contact (phone, email, Messenger…)</span><input id="rContact" maxlength="120"></label>
+      <label><span class="l">Default arrangement</span>
+        <select id="rMode">
+          <option value="consignment">Consignment: pays for each tag a customer activates</option>
+          <option value="outright">Outright: buys the whole lot upfront</option>
+        </select>
+      </label>
+      <div class="row">
+        <label><span class="l">Price per tag paid to you</span><input id="rPrice" type="number" min="0" step="0.01"></label>
+        <label><span class="l">Currency</span>
+          <select id="rCur"><option>PHP</option><option>MYR</option><option>IDR</option><option>THB</option><option>USD</option></select>
+        </label>
+      </div>
+      <div class="actions">
+        <button type="button" id="rSave">Save</button>
+        <button type="button" id="rCancel" class="outline">Cancel</button>
+      </div>
+    </div>
+
+    <div class="card" id="repDetail" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div><h2 id="dName" style="margin:0;color:var(--ink);font-size:1.05rem;text-transform:none;letter-spacing:0"></h2><small id="dSub" style="color:var(--muted)"></small></div>
+        <button type="button" class="link" id="dBack">← All</button>
+      </div>
+      <div class="stats" id="dStats" style="margin-top:12px"></div>
+      <div class="actions">
+        <button type="button" id="dNewLot">Give a new lot</button>
+        <button type="button" id="dPay" class="outline">Record a payment</button>
+        <button type="button" id="dReturn" class="outline">Tags returned</button>
+        <button type="button" id="dEdit" class="ghost">Edit</button>
+      </div>
+      <h3 class="sub">Lots</h3>
+      <div id="dLots"></div>
+      <h3 class="sub">Payments received</h3>
+      <div id="dPays"></div>
+    </div>
+
+    <div class="card" id="payForm" hidden>
+      <h2>Record a payment</h2>
+      <div class="row">
+        <label><span class="l">Amount (<span id="payCur"></span>)</span><input id="pAmount" type="number" min="0" step="0.01"></label>
+        <label><span class="l">Date</span><input id="pDate" type="date"></label>
+      </div>
+      <label><span class="l">Note (GCash ref, cash…)</span><input id="pNote" maxlength="200"></label>
+      <div class="actions">
+        <button type="button" id="pSave">Save payment</button>
+        <button type="button" id="pCancel" class="outline">Cancel</button>
+      </div>
+    </div>
+
+    <div class="card" id="collector" hidden>
+      <h2 id="colTitle"></h2>
+      <div id="lotOptions">
+        <div class="row">
+          <label><span class="l">Arrangement for this lot</span>
+            <select id="lMode"><option value="consignment">Consignment</option><option value="outright">Outright</option></select>
+          </label>
+          <label><span class="l">Price per tag (<span id="lCur"></span>)</span><input id="lPrice" type="number" min="0" step="0.01"></label>
+        </div>
+        <label><span class="l">Note (optional)</span><input id="lNote" maxlength="200" placeholder="e.g. Bukit Jugra event"></label>
+      </div>
+      <p class="hint">Add each sticker of the envelope: tap its chip, scan its QR, or paste the codes.</p>
+      <div class="actions">
+        <button type="button" id="colNfc" class="outline">Tap chips (NFC)</button>
+        <button type="button" id="colCam" class="outline">Scan QR codes</button>
+        <button type="button" id="colStop" class="outline" hidden>Stop</button>
+      </div>
+      <video id="videoCol" playsinline muted hidden></video>
+      <label style="margin-top:12px"><span class="l">Paste codes (one per line or separated by commas)</span><textarea id="colPaste"></textarea></label>
+      <div class="actions" style="margin-top:-6px"><button type="button" id="colAdd" class="outline">Add these codes</button></div>
+      <h3 class="sub"><span id="colCount">0</span> sticker(s) — tap a code to remove it</h3>
+      <div class="chips" id="colList"></div>
+      <div id="colResult"></div>
+      <div class="actions">
+        <button type="button" id="colGo"></button>
+        <button type="button" id="colCancel" class="outline">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= JOURNAL ================= -->
+  <div id="viewJournal" hidden>
+    <div class="card">
+      <h2>Find a tag</h2>
+      <p class="hint">Type its code, scan its QR or tap its chip to see where it is and everything that happened to it.</p>
+      <div class="row">
+        <label><span class="l">Tag code</span><input id="jCode" maxlength="60" autocapitalize="characters" autocomplete="off" placeholder="12 characters or the full link"></label>
+        <div style="display:flex;align-items:flex-end;margin-bottom:14px"><button type="button" id="jSearch" style="width:100%">Search</button></div>
+      </div>
+      <div class="actions" style="margin-top:-6px">
+        <button type="button" id="jCam" class="outline">Scan its QR</button>
+        <button type="button" id="jNfc" class="outline">Tap its chip</button>
+        <button type="button" id="jStop" class="outline" hidden>Stop</button>
+      </div>
+      <video id="videoJournal" playsinline muted hidden></video>
+      <div id="jResult"></div>
+    </div>
+
+    <div class="card">
+      <h2>Lots journal</h2>
+      <div class="row">
+        <label><span class="l">Filter</span><input id="jFilter" placeholder="Lot number, representative, country, note or tag code"></label>
+        <div style="display:flex;align-items:flex-end;margin-bottom:14px"><button type="button" id="jCsv" class="outline" style="width:100%">Download journal (CSV)</button></div>
+      </div>
+      <div id="jLots"></div>
+    </div>
+  </div>
+
+  <div class="actions" style="justify-content:center;margin-top:18px">
+    <button id="out" type="button" class="link">Sign out</button>
+  </div>
+</section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+
+// Same configuration as admin.html (sos-tag-ph project).
+const app = initializeApp({
+  apiKey: "AIzaSyDM0QaPpVg6M3NWPhIU_xi95l1cmKw9Ovg",
+  authDomain: "sos-tag-ph.firebaseapp.com",
+  projectId: "sos-tag-ph",
+  storageBucket: "sos-tag-ph.firebasestorage.app",
+  messagingSenderId: "141929757363",
+  appId: "1:141929757363:web:cfc64e41dc0a71c8ec4ec6"
+});
+const auth = getAuth(app), fn = getFunctions(app, "asia-southeast1");
+const call = (name) => (data) => httpsCallable(fn, name)(data || {}).then((r) => r.data);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const CODE_RE = /^[2-9A-HJKMNP-Z]{12}$/;
+const HAS_NFC = "NDEFReader" in window;
+const HAS_QR = "BarcodeDetector" in window;
+const STAGES = { not_written: "Not written", in_stock: "In stock", distributed: "With representative", activated: "Activated", blocked: "Blocked" };
+const LOT_STAGES = { ...STAGES, returned: "Returned to stock", moved: "Moved to another lot", unknown: "Unknown" };
+const COUNTRY = { PH: "Philippines", MY: "Malaysia", ID: "Indonesia", TH: "Thailand", OTHER: "Other" };
+const MODE = { consignment: "Consignment", outright: "Outright" };
+
+/* ---------- helpers ---------- */
+let toastTimer;
+function toast(text, kind = "") {
+  const t = $("toast"); t.textContent = text; t.className = "show " + kind;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.className = ""), 4000);
+}
+function busy(btn, on, label) {
+  btn.disabled = on; btn.classList.toggle("is-busy", on);
+  if (on) { btn.dataset.label = btn.textContent; btn.textContent = label || "Please wait…"; }
+  else if (btn.dataset.label) { btn.textContent = btn.dataset.label; delete btn.dataset.label; }
+}
+const fmt = (n, cur) => { try { return new Intl.NumberFormat("en", { style: "currency", currency: cur, maximumFractionDigits: cur === "IDR" ? 0 : 2 }).format(n); } catch { return `${n} ${cur}`; } };
+const fmtDate = (ms) => ms ? new Date(ms).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+const pill = (stage) => `<span class="pill ${esc(stage)}">${esc(STAGES[stage] || stage)}</span>`;
+const base = () => $("base").value.trim().replace(/\/$/, "");
+const tagUrl = (code) => `${base()}/s?code=${code}`;
+const vibrate = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
+
+// Accepts a full link (…/s?code=XXX or …/s/XXX) or a bare code.
+function codeFromText(t) {
+  const s = String(t || "").trim().toUpperCase();
+  const m = s.match(/[?&]CODE=([2-9A-HJKMNP-Z]{12})/) || s.match(/\/S\/([2-9A-HJKMNP-Z]{12})/) || s.match(/^([2-9A-HJKMNP-Z]{12})$/);
+  return m ? m[1] : null;
+}
+function urlFromMessage(msg) {
+  for (const r of msg.records) {
+    if (r.recordType === "url" || r.recordType === "absolute-url") return new TextDecoder().decode(r.data);
+  }
+  return "";
+}
+function nfcError(e) {
+  if (e.name === "NotAllowedError") return "NFC blocked: allow NFC for this site, or this chip is already locked.";
+  if (e.name === "NotSupportedError") return "This chip cannot be written (not NFC Forum compatible).";
+  if (e.name === "NetworkError") return "The chip moved away. Try again and hold it still for 2 seconds.";
+  if (e.name === "NotReadableError") return "NFC is busy or turned off. Turn NFC on in the phone settings.";
+  return e.message || String(e);
+}
+
+try { const b = localStorage.getItem("sosBase"); if (b) $("base").value = b; } catch {}
+$("base").addEventListener("change", () => { try { localStorage.setItem("sosBase", base()); } catch {} });
+
+/* ---------- camera (one at a time) ---------- */
+let cam = null;
+async function startCamera(video, onCode) {
+  if (!HAS_QR) { toast("QR scanning needs Chrome on Android. Type the code instead.", "err"); return false; }
+  stopCamera();
+  try {
+    const detector = new BarcodeDetector({ formats: ["qr_code"] });
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    video.srcObject = stream; video.hidden = false; await video.play();
+    let last = "", lastAt = 0;
+    const timer = setInterval(async () => {
+      if (video.readyState < 2) return;
+      try {
+        for (const r of await detector.detect(video)) {
+          const c = codeFromText(r.rawValue);
+          if (!c || (c === last && Date.now() - lastAt < 2500)) continue;
+          last = c; lastAt = Date.now(); onCode(c);
+        }
+      } catch {}
+    }, 250);
+    cam = { stream, timer, video };
+    return true;
+  } catch (e) { toast("Camera unavailable: " + e.message, "err"); return false; }
+}
+function stopCamera() {
+  if (!cam) return;
+  clearInterval(cam.timer); cam.stream.getTracks().forEach((t) => t.stop());
+  cam.video.srcObject = null; cam.video.hidden = true; cam = null;
+  $("camWriteStop").hidden = true; $("colStop").hidden = !colNfc; $("jStop").hidden = !jNfc;
+}
+
+/* ---------- auth ---------- */
+$("in").onclick = async () => {
+  const b = $("in"); busy(b, true, "Signing in…");
+  try { await signInWithEmailAndPassword(auth, $("email").value, $("pass").value); }
+  catch (e) { toast(e.message, "err"); busy(b, false); }
+};
+$("out").onclick = () => signOut(auth);
+onAuthStateChanged(auth, async (u) => {
+  $("login").hidden = !!u; $("panel").hidden = true;
+  if (!u) return;
+  const t = await u.getIdTokenResult(true);
+  if (t.claims.admin !== true) { $("login").hidden = true; return toast("Access denied: administrators only.", "err"); }
+  $("panel").hidden = false;
+  $("nfcMissing").hidden = HAS_NFC;
+});
+
+/* ---------- tabs ---------- */
+function showTab(name) {
+  stopCamera(); stopColNfc(); cancelWrite();
+  $("tabWrite").classList.toggle("on", name === "write");
+  $("tabReps").classList.toggle("on", name === "reps");
+  $("tabJournal").classList.toggle("on", name === "journal");
+  $("viewJournal").hidden = name !== "journal";
+  stopJNfc();
+  if (name === "journal") loadJournal();
+  $("viewWrite").hidden = name !== "write";
+  $("viewReps").hidden = name !== "reps";
+  if (name === "reps") { repId = null; hideRepCards(); $("listCard").hidden = false; loadReps(); }
+}
+$("tabWrite").onclick = () => showTab("write");
+$("tabReps").onclick = () => showTab("reps");
+$("tabJournal").onclick = () => showTab("journal");
+
+/* =====================================================================
+   WRITE CHIPS
+   ===================================================================== */
+let current = null, nfcAbort = null;
+const session = [];
+
+async function selectCode(raw) {
+  const code = codeFromText(raw);
+  if (!code) return toast("Not a valid SOS Tag code.", "err");
+  stopCamera();
+  try {
+    current = await call("tagInfo")({ code });
+    renderCurrent(); vibrate(40);
+  } catch (e) { toast(e.message, "err"); }
+}
+function renderCurrent() {
+  $("currentCard").hidden = !current;
+  resetSteps();
+  if (!current) return;
+  $("curCode").textContent = current.code;
+  $("curStage").className = "pill " + current.stage;
+  $("curStage").textContent = STAGES[current.stage] || current.stage;
+  $("curBatch").textContent = current.batch ? "Batch " + current.batch : "";
+  $("curUrl").textContent = tagUrl(current.code);
+  const w = $("curWarn");
+  w.className = "notice"; w.hidden = true;
+  if (current.locked) { w.hidden = false; w.className = "notice err"; w.textContent = `This chip was already written and locked on ${fmtDate(current.writtenAt)}. It cannot be written again.`; }
+  else if (current.written) { w.hidden = false; w.textContent = `Already written on ${fmtDate(current.writtenAt)} (not locked). You can write it again.`; }
+  else if (current.stage === "activated") { w.hidden = false; w.textContent = "This tag is already activated by a customer. Only rewrite it if its chip is faulty."; }
+  $("writeBtn").disabled = !HAS_NFC || !!current.locked;
+  $("currentCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function resetSteps() { document.querySelectorAll(".stepline").forEach((s) => (s.className = "stepline")); $("stepMsg").textContent = ""; }
+function step(n, state, msg) {
+  const el = document.querySelector(`.stepline[data-s="${n}"]`);
+  if (el) el.className = "stepline " + state;
+  if (msg != null) $("stepMsg").textContent = msg;
+}
+
+// Waits for one chip to be read and returns its link.
+function readOnce(ndef, outer) {
+  return new Promise((resolve, reject) => {
+    const ctl = new AbortController();
+    outer.addEventListener("abort", () => { ctl.abort(); reject(new DOMException("Cancelled", "AbortError")); }, { once: true });
+    ndef.onreading = (ev) => { ndef.onreading = null; ctl.abort(); resolve(urlFromMessage(ev.message)); };
+    ndef.onreadingerror = () => step(2, "now", "Could not read the chip. Tap it again, a little slower.");
+    ndef.scan({ signal: ctl.signal }).catch((e) => { if (e.name !== "AbortError") reject(e); });
+  });
+}
+
+async function writeCurrent() {
+  if (!current || !HAS_NFC) return;
+  const code = current.code, url = tagUrl(code), lock = $("lock").checked;
+  if (lock && !confirm(`Write ${code} and LOCK the chip for good?\n\n${url}`)) return;
+  stopCamera();
+  nfcAbort = new AbortController();
+  const signal = nfcAbort.signal;
+  const ndef = new NDEFReader();
+  const b = $("writeBtn"); busy(b, true, "Waiting for the chip…"); $("cancelWrite").hidden = false;
+  resetSteps();
+  let at = 1;
+  try {
+    step(1, "now", "Hold the chip flat against the back of the phone.");
+    await ndef.write({ records: [{ recordType: "url", data: url }] }, { signal });
+    step(1, "ok"); vibrate(60);
+
+    at = 2; step(2, "now", "Written. Move the phone away, then tap the chip again to check it.");
+    const got = await readOnce(ndef, signal);
+    if (got !== url) throw new Error(`Check failed: the chip contains “${got || "nothing"}”. Do not use this chip.`);
+    step(2, "ok"); vibrate(60);
+
+    if (lock) {
+      if (typeof ndef.makeReadOnly !== "function") throw new Error("This Chrome version cannot lock chips. Update Chrome, or untick “Lock”.");
+      at = 3; step(3, "now", "Keep the chip against the phone: locking…");
+      await ndef.makeReadOnly({ signal });
+      step(3, "ok");
+    }
+
+    at = 4; step(4, "now", "Saving…");
+    await call("markWritten")({ code, locked: lock });
+    step(4, "ok", `✓ ${code} written${lock ? " and locked" : ""}. Put it in the stock box.`);
+    vibrate([60, 60, 120]);
+    session.unshift(code); renderSession();
+    current = null;
+    setTimeout(() => {
+      $("currentCard").hidden = true;
+      if ($("autoNext").checked && !$("viewWrite").hidden) { $("camWriteStop").hidden = false; startCamera($("videoWrite"), selectCode); }
+    }, 1400);
+  } catch (e) {
+    if (e.name === "AbortError") { resetSteps(); $("stepMsg").textContent = "Cancelled."; }
+    else step(at, "fail", nfcError(e));
+  } finally {
+    busy(b, false); $("cancelWrite").hidden = true; nfcAbort = null;
+  }
+}
+function cancelWrite() { if (nfcAbort) nfcAbort.abort(); }
+function renderSession() {
+  $("sessionCard").hidden = !session.length;
+  $("sessionCount").textContent = session.length;
+  $("sessionList").innerHTML = session.map((c) => `<span class="chip">${esc(c)}</span>`).join("");
+}
+
+$("camWrite").onclick = async () => { if (await startCamera($("videoWrite"), selectCode)) $("camWriteStop").hidden = false; };
+$("camWriteStop").onclick = stopCamera;
+$("useCode").onclick = () => selectCode($("manualCode").value);
+$("manualCode").addEventListener("keydown", (e) => { if (e.key === "Enter") selectCode($("manualCode").value); });
+$("writeBtn").onclick = writeCurrent;
+$("cancelWrite").onclick = cancelWrite;
+
+$("ovBtn").onclick = async () => {
+  const batch = $("ovBatch").value.trim();
+  if (!batch) return toast("Enter a batch name.", "err");
+  const b = $("ovBtn"); busy(b, true, "Loading…");
+  try {
+    const r = await call("stockOverview")({ batch });
+    $("ovBox").hidden = false;
+    $("ovStats").innerHTML = [["Total", r.total], ...Object.entries(STAGES).map(([k, v]) => [v, r.counts[k] || 0])]
+      .map(([l, n]) => `<div class="stat"><b>${n}</b><span>${esc(l)}</span></div>`).join("");
+    $("ovList").innerHTML = r.notWritten.length
+      ? r.notWritten.map((c) => `<span class="chip" data-code="${esc(c)}">${esc(c)}</span>`).join("")
+      : `<p class="empty">All chips of this batch are written.</p>`;
+  } catch (e) { toast(e.message, "err"); }
+  busy(b, false);
+};
+$("ovList").onclick = (e) => { const c = e.target.closest("[data-code]"); if (c) selectCode(c.dataset.code); };
+
+/* =====================================================================
+   REPRESENTATIVES
+   ===================================================================== */
+let reps = [], repId = null;
+const repById = (id) => reps.find((r) => r.id === id);
+function hideRepCards() { ["repForm", "repDetail", "payForm", "collector"].forEach((id) => ($(id).hidden = true)); stopCamera(); stopColNfc(); }
+
+async function loadReps() {
+  try {
+    reps = (await call("listReps")()).reps;
+    renderRepList();
+    if (repId && !$("repDetail").hidden) renderDetail();
+  } catch (e) { toast(e.message, "err"); }
+}
+function renderRepList() {
+  $("repList").innerHTML = reps.length ? reps.map((r) => `
+    <div class="rep" data-id="${esc(r.id)}">
+      <div><h3>${esc(r.name)}</h3><small>${esc(COUNTRY[r.country] || r.country)} · ${esc(MODE[r.defaultMode])} · ${r.totals.inHand} in hand · ${r.totals.activated} activated</small></div>
+      <div class="bal" style="color:${r.totals.balance > 0 ? "var(--red)" : "var(--green)"}">${esc(fmt(r.totals.balance, r.currency))}<small>${r.totals.balance > 0 ? "to collect" : "up to date"}</small></div>
+    </div>`).join("") : `<p class="empty">No representative yet.</p>`;
+}
+$("repList").onclick = (e) => { const el = e.target.closest(".rep"); if (!el) return; repId = el.dataset.id; hideRepCards(); renderDetail(); };
+
+function renderDetail() {
+  const r = repById(repId);
+  if (!r) return;
+  $("repDetail").hidden = false; $("listCard").hidden = true;
+  $("dName").textContent = r.name;
+  $("dSub").textContent = `${COUNTRY[r.country] || r.country} · ${MODE[r.defaultMode]} · ${fmt(r.unitPrice, r.currency)} per tag${r.contact ? " · " + r.contact : ""}`;
+  const t = r.totals;
+  $("dStats").innerHTML = [
+    ["In hand", t.inHand, ""], ["Activated", t.activated, "good"], ["Blocked", t.blocked, ""],
+    ["Owed", fmt(t.due, r.currency), ""], ["Paid", fmt(t.paid, r.currency), "good"], ["Balance", fmt(t.balance, r.currency), t.balance > 0 ? "due" : "good"],
+  ].map(([l, v, c]) => `<div class="stat ${c}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+
+  $("dLots").innerHTML = r.lots.length ? `<div class="table-wrap"><table>
+    <thead><tr><th>Lot</th><th>Terms</th><th class="num">Tags</th><th class="num">Activated</th><th class="num">In hand</th><th class="num">Owed</th><th></th></tr></thead>
+    <tbody>${r.lots.map((l) => `<tr>
+      <td style="white-space:nowrap"><b>${esc(l.number)}</b><br><small style="color:var(--muted)">${esc(fmtDate(l.createdAt))}</small></td>
+      <td>${esc(MODE[l.mode])} · ${esc(fmt(l.unitPrice, l.currency))}${l.note ? `<br><small style="color:var(--muted)">${esc(l.note)}</small>` : ""}</td>
+      <td class="num">${l.count}</td><td class="num">${l.activated}</td><td class="num">${l.inHand}${l.blocked ? ` <span class="pill blocked">${l.blocked} blocked</span>` : ""}</td>
+      <td class="num">${esc(fmt(l.due, l.currency))}</td>
+      <td style="white-space:nowrap"><button class="link small" data-act="csv" data-lot="${esc(l.id)}">CSV</button>
+        ${l.inHand ? `<button class="link small" data-act="block" data-lot="${esc(l.id)}">Block (lost)</button>` : ""}
+        ${l.blocked ? `<button class="link small" data-act="unblock" data-lot="${esc(l.id)}">Unblock</button>` : ""}</td>
+    </tr>`).join("")}</tbody></table></div>` : `<p class="empty">No lot given yet.</p>`;
+
+  $("dPays").innerHTML = r.payments.length ? `<div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Note</th><th class="num">Amount</th><th></th></tr></thead>
+    <tbody>${r.payments.map((p) => `<tr><td>${esc(p.date)}</td><td>${esc(p.note)}</td><td class="num">${esc(fmt(p.amount, p.currency))}</td>
+      <td><button class="link small" data-act="delpay" data-id="${esc(p.id)}">Delete</button></td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="empty">No payment recorded.</p>`;
+}
+$("dBack").onclick = () => { hideRepCards(); repId = null; $("listCard").hidden = false; };
+
+$("repDetail").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const r = repById(repId);
+  const lot = r && r.lots.find((l) => l.id === b.dataset.lot);
+  if (b.dataset.act === "csv" && lot) {
+    const rows = ["code,status,url", ...lot.tags.map((t) => `${t.code},${STAGES[t.stage]},${tagUrl(t.code)}`)];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
+    a.download = `${lot.number}-${r.name.replace(/[^\w-]+/g, "_")}.csv`;
+    a.click();
+  } else if (b.dataset.act === "block" && lot) {
+    if (!confirm(`Block the ${lot.inHand} tag(s) of this lot that are not activated yet? Use this if the lot is lost or stolen. Nobody can activate them until you unblock them.`)) return;
+    try { const x = await call("blockLot")({ lotId: lot.id, blocked: true }); toast(`${x.changed} tag(s) blocked.`); loadReps(); } catch (err) { toast(err.message, "err"); }
+  } else if (b.dataset.act === "unblock" && lot) {
+    try { const x = await call("blockLot")({ lotId: lot.id, blocked: false }); toast(`${x.changed} tag(s) unblocked.`); loadReps(); } catch (err) { toast(err.message, "err"); }
+  } else if (b.dataset.act === "delpay") {
+    if (!confirm("Delete this payment?")) return;
+    try { await call("deletePayment")({ id: b.dataset.id }); toast("Payment deleted."); loadReps(); } catch (err) { toast(err.message, "err"); }
+  }
+});
+
+/* ---------- rep form ---------- */
+let editingId = null;
+function openRepForm(r) {
+  hideRepCards(); $("listCard").hidden = true;
+  editingId = r ? r.id : null;
+  $("repFormTitle").textContent = r ? "Edit representative" : "New representative";
+  $("rName").value = r ? r.name : ""; $("rCountry").value = r ? r.country : "MY";
+  $("rContact").value = r ? r.contact : ""; $("rMode").value = r ? r.defaultMode : "consignment";
+  $("rPrice").value = r ? r.unitPrice : ""; $("rCur").value = r ? r.currency : "MYR";
+  $("repForm").hidden = false; $("rName").focus();
+}
+$("addRep").onclick = () => openRepForm(null);
+$("dEdit").onclick = () => openRepForm(repById(repId));
+$("rCountry").onchange = () => { if (!editingId) $("rCur").value = { PH: "PHP", MY: "MYR", ID: "IDR", TH: "THB" }[$("rCountry").value] || "USD"; };
+$("rCancel").onclick = () => { hideRepCards(); if (editingId) renderDetail(); else $("listCard").hidden = false; };
+$("rSave").onclick = async () => {
+  const b = $("rSave"); busy(b, true, "Saving…");
+  try {
+    const r = await call("saveRep")({ id: editingId, name: $("rName").value, country: $("rCountry").value, contact: $("rContact").value,
+      defaultMode: $("rMode").value, unitPrice: $("rPrice").value || 0, currency: $("rCur").value });
+    repId = r.id; hideRepCards(); await loadReps(); renderDetail(); toast("Saved.");
+  } catch (e) { toast(e.message, "err"); }
+  busy(b, false);
+};
+
+/* ---------- payment ---------- */
+$("dPay").onclick = () => {
+  const r = repById(repId); hideRepCards(); $("repDetail").hidden = false;
+  $("payCur").textContent = r.currency; $("pAmount").value = r.totals.balance > 0 ? r.totals.balance : "";
+  $("pDate").value = new Date().toISOString().slice(0, 10); $("pNote").value = "";
+  $("payForm").hidden = false; $("payForm").scrollIntoView({ behavior: "smooth" });
+};
+$("pCancel").onclick = () => ($("payForm").hidden = true);
+$("pSave").onclick = async () => {
+  const b = $("pSave"); busy(b, true, "Saving…");
+  try {
+    await call("recordPayment")({ repId, amount: $("pAmount").value, date: $("pDate").value, note: $("pNote").value });
+    $("payForm").hidden = true; toast("Payment recorded."); await loadReps();
+  } catch (e) { toast(e.message, "err"); }
+  busy(b, false);
+};
+
+/* ---------- collector: new lot / returned tags ---------- */
+let colMode = null, colNfc = null;
+const colCodes = new Set();
+function openCollector(mode) {
+  const r = repById(repId); hideRepCards(); $("repDetail").hidden = false;
+  colMode = mode; colCodes.clear(); renderCol(); $("colResult").innerHTML = ""; $("colPaste").value = "";
+  $("lotOptions").hidden = mode !== "lot";
+  $("colTitle").textContent = mode === "lot" ? `New lot for ${r.name}` : `Tags returned by ${r.name}`;
+  if (mode === "lot") { $("lMode").value = r.defaultMode; $("lPrice").value = r.unitPrice; $("lCur").textContent = r.currency; $("lNote").value = ""; }
+  $("collector").hidden = false; $("collector").scrollIntoView({ behavior: "smooth" });
+}
+function addCode(c) {
+  if (colCodes.has(c)) return;
+  colCodes.add(c); renderCol(); vibrate(40);
+}
+function renderCol() {
+  $("colCount").textContent = colCodes.size;
+  $("colList").innerHTML = [...colCodes].map((c) => `<span class="chip" data-code="${esc(c)}">${esc(c)} ✕</span>`).join("");
+  $("colGo").textContent = colMode === "lot" ? `Give these ${colCodes.size} tag(s)` : `Put ${colCodes.size} tag(s) back in stock`;
+  $("colGo").disabled = !colCodes.size;
+}
+$("colList").onclick = (e) => { const c = e.target.closest("[data-code]"); if (c) { colCodes.delete(c.dataset.code); renderCol(); } };
+$("colAdd").onclick = () => {
+  let bad = 0;
+  $("colPaste").value.split(/[\s,;]+/).filter(Boolean).forEach((t) => { const c = codeFromText(t); c ? addCode(c) : bad++; });
+  $("colPaste").value = "";
+  if (bad) toast(`${bad} line(s) ignored: not a valid code.`, "err");
+};
+async function startColNfc() {
+  if (!HAS_NFC) return toast("NFC reading needs Chrome on an Android phone.", "err");
+  stopColNfc(); stopCamera();
+  colNfc = new AbortController();
+  const ndef = new NDEFReader();
+  ndef.onreading = (ev) => { const c = codeFromText(urlFromMessage(ev.message)); c ? addCode(c) : toast("This chip has no SOS Tag link.", "err"); };
+  try { await ndef.scan({ signal: colNfc.signal }); $("colStop").hidden = false; toast("Tap each sticker against the phone."); }
+  catch (e) { colNfc = null; toast(nfcError(e), "err"); }
+}
+function stopColNfc() { if (colNfc) { colNfc.abort(); colNfc = null; } $("colStop").hidden = !cam || $("videoCol").hidden; }
+$("colNfc").onclick = startColNfc;
+$("colCam").onclick = async () => { stopColNfc(); if (await startCamera($("videoCol"), addCode)) $("colStop").hidden = false; };
+$("colStop").onclick = () => { stopColNfc(); stopCamera(); $("colStop").hidden = true; };
+$("colCancel").onclick = () => { stopColNfc(); stopCamera(); $("collector").hidden = true; };
+$("dNewLot").onclick = () => openCollector("lot");
+$("dReturn").onclick = () => openCollector("return");
+
+$("colGo").onclick = async () => {
+  const codes = [...colCodes];
+  const b = $("colGo"); busy(b, true, "Saving…");
+  stopColNfc(); stopCamera();
+  try {
+    const r = colMode === "lot"
+      ? await call("distributeLot")({ repId, codes, mode: $("lMode").value, unitPrice: $("lPrice").value, note: $("lNote").value })
+      : await call("returnTags")({ codes });
+    const ok = colMode === "lot" ? r.accepted : r.returned;
+    const refused = r.refused || [];
+    $("colResult").innerHTML =
+      (ok.length ? `<div class="notice ok">${colMode === "lot" ? `Lot <b>${esc(r.number)}</b> created: ${ok.length} tag(s) given to the representative. Write this number on the envelope.` : `${ok.length} tag(s) back in stock.`}</div>` : "") +
+      (refused.length ? `<div class="notice err">${refused.length} refused:<div class="chips">${refused.map((x) => `<span class="chip bad">${esc(x.code)} · ${esc(x.reason)}</span>`).join("")}</div></div>` : "");
+    colCodes.clear(); refused.forEach((x) => colCodes.add(x.code)); renderCol();
+    await loadReps();
+  } catch (e) { toast(e.message, "err"); }
+  busy(b, false);
+};
+/* =====================================================================
+   JOURNAL
+   ===================================================================== */
+let journal = [], openLot = null, jNfc = null;
+const fmtDateTime = (ms) => ms ? new Date(ms).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+function download(text, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  a.download = name; a.click();
+}
+
+function eventText(e) {
+  const lot = e.lotNumber ? `<a href="#" data-lot="${esc(e.lotId)}">${esc(e.lotNumber)}</a>` : "";
+  const who = e.repName ? esc(e.repName) : "";
+  switch (e.type) {
+    case "written": return "Chip written";
+    case "distributed": return `Given in lot ${lot}${who ? " to " + who : ""}`;
+    case "returned": return `Returned to stock from lot ${lot}${who ? " (" + who + ")" : ""}`;
+    case "blocked": return `Blocked with lot ${lot} (lost or stolen)`;
+    case "unblocked": return `Unblocked (lot ${lot})`;
+    case "activated": return "Activated by a customer";
+    default: return esc(e.type);
+  }
+}
+
+async function searchTag(raw) {
+  const code = codeFromText(raw);
+  if (!code) return toast("Not a valid SOS Tag code.", "err");
+  stopCamera(); stopJNfc();
+  $("jCode").value = code;
+  const b = $("jSearch"); busy(b, true, "Searching…");
+  try { renderTag(await call("searchTag")({ code })); vibrate(40); }
+  catch (e) { $("jResult").innerHTML = `<div class="notice err" style="margin-top:12px">${esc(e.message)}</div>`; }
+  busy(b, false);
+}
+function renderTag(t) {
+  const now = t.current
+    ? `in lot <a href="#" data-lot="${esc(t.current.lotId)}">${esc(t.current.lotNumber)}</a>${t.current.repName ? " · " + esc(t.current.repName) : ""}`
+    : { in_stock: "in your stock", not_written: "not written yet", activated: "with its customer", blocked: "blocked" }[t.stage] || "—";
+  const facts = [
+    ["Batch", esc(t.batch || "—")],
+    ["Chip", t.writtenAt ? `written ${esc(fmtDate(t.writtenAt))}${t.locked ? ", locked" : ", not locked"}` : "not written"],
+    ["Now", now],
+  ];
+  if (t.claimedAt) facts.push(["Activated", esc(fmtDate(t.claimedAt))]);
+  if (t.validUntil) facts.push(["Valid until", esc(fmtDate(t.validUntil))]);
+  if (t.lots.length > 1) facts.push(["Lots", t.lots.map((l) => `<a href="#" data-lot="${esc(l.id)}">${esc(l.number)}</a>`).join(" → ")]);
+  $("jResult").innerHTML = `
+    <div class="tag" style="text-align:left;margin-top:14px">
+      <div class="code" style="text-align:center">${esc(t.code)}</div>
+      <div style="text-align:center;margin:4px 0 8px">${pill(t.stage)}</div>
+      <table class="facts"><tbody>${facts.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("")}</tbody></table>
+    </div>
+    <h3 class="sub">History</h3>
+    ${t.events.length
+      ? `<ol class="timeline">${t.events.map((e) => `<li><small>${esc(fmtDateTime(e.at))}</small>${eventText(e)}${e.note ? ` <small>${esc(e.note)}</small>` : ""}</li>`).join("")}</ol>`
+      : `<p class="empty">No event recorded. Tags handled before the journal existed have no history.</p>`}`;
+}
+
+async function startJNfc() {
+  if (!HAS_NFC) return toast("NFC reading needs Chrome on an Android phone.", "err");
+  stopJNfc(); stopCamera();
+  jNfc = new AbortController();
+  const ndef = new NDEFReader();
+  ndef.onreading = (ev) => { const c = codeFromText(urlFromMessage(ev.message)); stopJNfc(); c ? searchTag(c) : toast("This chip has no SOS Tag link.", "err"); };
+  try { await ndef.scan({ signal: jNfc.signal }); $("jStop").hidden = false; toast("Tap the chip against the phone."); }
+  catch (e) { jNfc = null; toast(nfcError(e), "err"); }
+}
+function stopJNfc() { if (jNfc) { jNfc.abort(); jNfc = null; } $("jStop").hidden = !cam || $("videoJournal").hidden; }
+$("jSearch").onclick = () => searchTag($("jCode").value);
+$("jCode").addEventListener("keydown", (e) => { if (e.key === "Enter") searchTag($("jCode").value); });
+$("jCam").onclick = async () => { stopJNfc(); if (await startCamera($("videoJournal"), searchTag)) $("jStop").hidden = false; };
+$("jNfc").onclick = startJNfc;
+$("jStop").onclick = () => { stopJNfc(); stopCamera(); $("jStop").hidden = true; };
+
+async function loadJournal() {
+  $("jLots").innerHTML = `<p class="empty">Loading…</p>`;
+  try { journal = (await call("lotJournal")()).lots; renderLots(); }
+  catch (e) { $("jLots").innerHTML = `<div class="notice err">${esc(e.message)}</div>`; }
+}
+function renderLots() {
+  const q = $("jFilter").value.trim().toLowerCase();
+  const code = codeFromText(q);
+  const list = journal.filter((l) => !q
+    || [l.number, l.repName, COUNTRY[l.country] || l.country, l.note].join(" ").toLowerCase().includes(q)
+    || (code ? l.tags.some((t) => t.code === code) : q.length >= 4 && l.tags.some((t) => t.code.toLowerCase().includes(q))));
+  $("jLots").innerHTML = list.length ? list.map((l) => `
+    <div class="lot${openLot === l.id ? " open" : ""}" data-id="${esc(l.id)}">
+      <div class="lothead">
+        <div><b>${esc(l.number)}</b> · ${esc(l.repName || "—")} <small>${esc(COUNTRY[l.country] || "")}</small><br>
+          <small>${esc(fmtDate(l.createdAt))} · ${esc(MODE[l.mode] || "")} · ${esc(fmt(l.unitPrice, l.currency))}${l.note ? " · " + esc(l.note) : ""}</small></div>
+        <div class="lotnums"><span>${l.initialCount} tags</span><span class="g">${l.activated} activated</span><span>${l.inHand} in hand</span>${l.returned ? `<span>${l.returned} returned</span>` : ""}${l.blocked ? `<span class="r">${l.blocked} blocked</span>` : ""}</div>
+      </div>
+      ${openLot === l.id ? `<div class="chips" style="margin-top:10px">${l.tags.map((t) => `<span class="chip" data-code="${esc(t.code)}">${esc(t.code)} <span class="pill ${esc(t.stage)}">${esc(LOT_STAGES[t.stage] || t.stage)}</span></span>`).join("")}</div>` : ""}
+    </div>`).join("")
+    : `<p class="empty">${journal.length ? "No lot matches." : "No lot created yet."}</p>`;
+}
+function showLot(id) {
+  openLot = id; $("jFilter").value = ""; renderLots();
+  const el = document.querySelector(`.lot[data-id="${CSS.escape(id)}"]`);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("jFilter").oninput = renderLots;
+$("jLots").onclick = (e) => {
+  const c = e.target.closest("[data-code]");
+  if (c) { searchTag(c.dataset.code); $("jResult").scrollIntoView({ behavior: "smooth" }); return; }
+  const l = e.target.closest(".lot");
+  if (l) { openLot = openLot === l.dataset.id ? null : l.dataset.id; renderLots(); }
+};
+$("jResult").onclick = (e) => { const a = e.target.closest("[data-lot]"); if (!a) return; e.preventDefault(); showLot(a.dataset.lot); };
+
+$("jCsv").onclick = () => {
+  if (!journal.length) return toast("No lot to export.", "err");
+  const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [["lot", "date", "representative", "country", "arrangement", "price per tag", "currency", "note", "tag code", "status now"].map(q).join(",")];
+  journal.forEach((l) => l.tags.forEach((t) => rows.push([
+    l.number, l.createdAt ? new Date(l.createdAt).toISOString().slice(0, 10) : "", l.repName, COUNTRY[l.country] || l.country,
+    MODE[l.mode] || l.mode, l.unitPrice, l.currency, l.note, t.code, LOT_STAGES[t.stage] || t.stage,
+  ].map(q).join(","))));
+  download("\ufeff" + rows.join("\n"), `sos-tag-lots-journal-${new Date().toISOString().slice(0, 10)}.csv`);
+};
+</script>
+</body>
+</html>
